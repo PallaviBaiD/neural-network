@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareWatch · Early Warning Command Center (demo)</title>
+<style>
+:root{--bg:#fbf3ee;--side:#fdf1e6;--card:#fff;--ink:#1d1d22;--mute:#6f6a68;--line:#eee4dc;--ok:#1f8a5b;--warn:#c98a10;--bad:#d4443a;--sel:#7bb8e8;--accent:#2b5fd9;--track:#ece2da;--pc:#fffaf5;--pcsel:#f6fbff;--gradtop:#fde9e2;--gridl:#f9ece6;--onbg:#111;--onfg:#fff}
+[data-theme=dark]{--bg:#14171c;--side:#1b1f26;--card:#1b1f26;--ink:#eceef2;--mute:#9aa3af;--line:#2b313a;--ok:#3ec08a;--warn:#e8a43a;--bad:#ef6a5e;--accent:#7ba2ff;--sel:#4f86c6;--track:#2f3640;--pc:#20252d;--pcsel:#1f2b3a;--gradtop:#2a1e20;--gridl:#262c35;--onbg:#eceef2;--onfg:#111}
+[data-theme=dark] .s-n{background:#16382b}[data-theme=dark] .s-e{background:#3d3115}[data-theme=dark] .s-h{background:#40201d}[data-theme=dark] .av{background:#5a3a30;color:#f3d3c6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--gradtop) 0,var(--bg) 160px);color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:#2b5fd9}.logo small{display:block;font-size:9px;font-weight:500;color:var(--mute);margin-top:-3px}
+.logo svg{width:30px;height:30px}.top h1{font-size:15px;margin:0;font-weight:600;text-align:center}
+.user{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px;color:var(--ink);cursor:pointer;font-size:12px}.av{width:26px;height:26px;border-radius:50%;background:#e6b8a6;display:grid;place-items:center;font-weight:700;font-size:11px;color:#6a3b2a}
+.banner{margin:0 24px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);padding:8px 14px;border-radius:8px;font-size:12px;color:var(--mute)}
+.app{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:0 24px 32px}
+nav{background:var(--side);border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;gap:4px;align-self:start;min-height:560px}
+nav a[data-view]{cursor:pointer}nav a[data-view]:hover{color:var(--ink)}nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;font-size:14px;color:var(--mute);text-decoration:none;cursor:default}
+nav a.on{background:var(--onbg);color:var(--onfg);font-weight:600}nav hr{border:0;border-top:1px solid var(--line);margin:auto 6px 8px}
+nav a svg{width:16px;height:16px;flex:none}
+.main{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}h3{font-size:11px;font-weight:600;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.pcards{display:flex;flex-direction:column;gap:10px}
+.pc{text-align:left;background:var(--pc);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;width:100%}
+.pc.sel{border:2px solid var(--sel);background:var(--pcsel);padding:9px}.pc:focus-visible,.sl:focus-visible{outline:3px solid var(--accent)}
+.pc .h{display:flex;align-items:center;gap:8px}.pc .h b{font-size:13px}.pc .h span{font-size:12px;color:var(--mute);display:block;font-weight:400}
+.pc .b{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px}.pc .b .l{font-size:13.5px;font-weight:600}.pc .b .l span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.pc svg{width:86px;height:50px;flex:none}.tag{font-size:11.5px;color:var(--mute);text-align:center;display:block}
+.ini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+.mid{display:flex;flex-direction:column;gap:12px;min-width:0}canvas{width:100%;height:110px;display:block;background:repeating-linear-gradient(0deg,var(--card),var(--card) 11px,var(--gridl) 12px),var(--card);border-radius:8px}
+.cap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:4px 6px}td{padding:9px 6px;border-top:1px solid var(--line)}
+td.v{font-variant-numeric:tabular-nums;font-weight:600}.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.s-n{background:#e3f4ec;color:var(--ok)}.s-e{background:#fbf0d6;color:#8a5d00}.s-h{background:#fbe0dc;color:var(--bad)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--ink)}
+.big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.big .n{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:600;font-size:14px}
+.contrib{display:grid;grid-template-columns:130px 1fr 62px;gap:8px;align-items:center;margin:7px 0;font-size:13.5px}.cb{position:relative;height:9px;background:var(--track);border-radius:5px}.cb i{position:absolute;top:0;height:100%;border-radius:5px}.cb .m{position:absolute;left:50%;top:-3px;width:1px;height:15px;background:var(--mute)}.num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.rt{display:flex;flex-direction:column;gap:12px}.row{margin-bottom:9px}.row label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:2px}.row .vv{color:var(--accent);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.act{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.act:first-of-type{border-top:0}.act b{display:block;font-size:13.5px}.act span{color:var(--mute);font-size:12.5px}.bul{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:none}
+.inc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.inc:first-of-type{border-top:0}.inc small{display:block;color:var(--mute)}.inc .chip{flex:none}
+.content{min-width:0}.vh{margin:0 0 4px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.kpi{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--pc)}.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:var(--mute)}.btn{border:1px solid var(--line);background:var(--pc);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px}.btn:hover{border-color:var(--accent)}[hidden]{display:none!important}
+.spot{outline:3px solid var(--accent);outline-offset:3px;border-radius:14px}.say{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.say select{border:1px solid var(--line);background:var(--pc);color:var(--ink);border-radius:8px;padding:4px 6px;font-size:12px}.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}#plain{font-size:15px;line-height:1.55;margin:0}#cap{font-size:12px;color:var(--accent);margin:8px 0 0;min-height:16px;font-weight:600}
+.small{font-size:12.5px;color:var(--mute)}.help summary{cursor:pointer;font-weight:700;font-size:15px}.help ol{margin:10px 0 0;padding-left:20px;line-height:1.7}.help li{margin:2px 0}.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 0;vertical-align:-1px}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:0;color:var(--mute)}.exp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.exp summary{cursor:pointer;font-weight:600}
+@media(max-width:1180px){.main{grid-template-columns:240px 1fr}.rt{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:820px){.app{grid-template-columns:1fr;padding:0 12px 24px}nav{min-height:0;flex-direction:row;flex-wrap:wrap}nav hr{display:none}.main{grid-template-columns:1fr}.banner{margin:0 12px 12px}.top{padding:12px}}
+</style></head><body>
+<header class="top">
+ <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#2b5fd9" stroke-width="3"/><path d="M5 17h6l3-7 4 13 3-6h6" fill="none" stroke="#d4443a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div>CareWatch<small>Early-warning intelligence</small></div></div>
+ <h1>Which patients may need a doctor soon?</h1>
+ <button class="user" id="theme" type="button" aria-label="Toggle dark theme"><div class="av">DM</div><span id="themelbl">Dark theme</span></button>
+</header>
+<div class="banner"><b>Learning demo.</b> Every patient and number here is made up. Never use it for real medical decisions.</div>
+<div class="app">
+ <nav aria-label="Sections">
+  <a class="on" data-view="dash" href="#dash" aria-current="page">Main board</a>
+  <a data-view="dir" href="#dir">All patients</a><a data-view="model" href="#model">How it works</a>
+  
+ </nav>
+ <div class="content">
+ <details class="card help" id="help" open><summary>How to read this page (30 seconds)</summary>
+  <ol>
+   <li>Each patient gets a <b>risk score</b>: the chance they get worse soon.</li>
+   <li>The colour tells you what to do: <span class="sw" style="background:var(--ok)"></span><b>Green</b> = low, no worry &nbsp; <span class="sw" style="background:var(--warn)"></span><b>Orange</b> = raised, keep watching &nbsp; <span class="sw" style="background:var(--bad)"></span><b>Red</b> = high, tell a doctor.</li>
+   <li><b>Click a patient</b> on the left. <b>Move the sliders</b> on the right to see which numbers change the score.</li>
+   <li>Press <b>🔊 Read aloud</b> to hear it explained, in English or Kannada.</li>
+  </ol></details>
+ <div class="main" id="v-dash">
+  <section class="card" aria-label="Priority patients"><h2>Patients</h2><h3>Click one to see details</h3><div class="pcards" id="pcards"></div></section>
+  <section class="mid">
+   <div class="card"><div class="cap"><b style="color:var(--ink);font-size:13px" id="selname">Patient</b><span>Example heart-monitor line · <span id="hrlive"></span> beats/min</span></div><canvas id="ecg" width="640" height="110" role="img" aria-label="Example heart monitor line"></canvas></div>
+   <div class="card" id="riskcard"><h2>Chance this patient gets worse soon</h2>
+    <div class="big"><div class="n" id="risk">–</div><span class="pill" id="status"></span></div>
+    <p class="small" id="thrnote" style="margin:8px 0 0"></p></div>
+   <div class="card" id="plaincard"><h2 id="plainh">In plain words</h2>
+    <p id="plain"></p>
+    <div class="say"><button class="btn pri" id="btnRead" type="button">🔊 Read aloud</button><button class="btn" id="btnTour" type="button">▶ Guided tour</button><button class="btn" id="btnStop" type="button">■ Stop</button>
+     <label class="small" id="spdl">Speed <select id="spd" aria-label="Voice speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label><label class="small">🌐 <select id="lang" aria-label="Language"><option value="en">English</option><option value="kn">ಕನ್ನಡ (Kannada)</option></select></label></div>
+    <p id="cap" aria-live="polite"></p><p class="small" id="novoice" hidden>Voice is not supported in this browser. Use the text above.</p></div>
+   <div class="card"><h2>The body measurements (vital signs)</h2>
+    <table><thead><tr><th>Measurement</th><th>Reading</th><th>Last 12 hours</th><th>Is it OK?</th></tr></thead><tbody id="vt"></tbody></table>
+    <p class="small" style="margin:8px 0 0">The small lines are examples, not real recorded data.</p></div>
+   <div class="card"><h2>Why is the risk like this?</h2><div id="contrib"></div><p class="small" id="perf"></p></div>
+  </section>
+  <aside class="rt">
+   <div class="card"><h2>Try your own numbers</h2><div id="inputs"></div></div>
+   <div class="card"><h2>What staff would do next</h2><div id="acts"></div></div>
+   <div class="card"><h2>Warnings</h2><div id="incs"></div></div>
+  </aside>
+ </div>
+ <section class="card" id="v-dir" hidden><h2 class="vh">All patients</h2><p class="small">Click Open to see a patient on the main board.</p>
+  <table><thead><tr><th>ID</th><th>Patient</th><th>Age</th><th>Risk score</th><th>Level</th><th></th></tr></thead><tbody id="dirbody"></tbody></table></section>
+ <section class="card" id="v-model" hidden><h2 class="vh">How it works</h2>
+  <p>The board looks at six everyday measurements: age, heart rate, blood pressure, oxygen in the blood, body temperature and breathing rate. A computer program adds up "points" for each one and turns the total into a risk score. Patients whose numbers look like past patients who got worse get a higher score.</p>
+  <h3 style="margin-top:14px">How good is it?</h3><div class="kpis" id="kpis"></div>
+  <p class="small">These scores come from <b>made-up</b> patients, so they say nothing about real hospitals.</p>
+  <h3 style="margin-top:14px">Words used on this page</h3>
+  <dl class="gloss"><dt>Vital signs</dt><dd>Simple body measurements: heart rate, blood pressure, oxygen, temperature, breathing.</dd>
+   <dt>Oxygen in blood (SpO₂)</dt><dd>How much oxygen the blood carries. Normal is about 95 to 100 percent.</dd>
+   <dt>ECG</dt><dd>A line that shows the heartbeat on a monitor.</dd>
+   <dt>Alert line</dt><dd>The risk score above which the board warns staff.</dd></dl>
+  <details class="exp"><summary>For experts: model details</summary>
+   <p class="small">Logistic regression trained on 5,000 simulated patients; evaluated on a 30% held-out split. Odds ratios are per one unit of each measurement. The model is additive, so it cannot capture interactions between vitals (see the project README).</p>
+   <table><thead><tr><th>Measurement</th><th>Coefficient</th><th>Odds ratio per unit</th><th>Average</th></tr></thead><tbody id="coefs"></tbody></table></details></section>
+ </div>
+</div>
+<script>
+const M={"features": [{"key": "age", "label": "Age", "unit": "years", "min": 18, "max": 95, "step": 1, "default": 60}, {"key": "hr", "label": "Heart rate", "unit": "beats/min", "min": 40, "max": 160, "step": 1, "default": 85}, {"key": "sbp", "label": "Blood pressure (top number)", "unit": "mmHg", "min": 70, "max": 200, "step": 1, "default": 120}, {"key": "spo2", "label": "Oxygen in blood", "unit": "%", "min": 70, "max": 100, "step": 1, "default": 96}, {"key": "temp", "label": "Body temperature", "unit": "\u00b0C", "min": 34, "max": 41, "step": 0.1, "default": 37.0}, {"key": "rr", "label": "Breathing rate", "unit": "breaths/min", "min": 6, "max": 40, "step": 1, "default": 16}], "intercept": 0.0076500688175475135, "coef": {"age": 0.030234739361552555, "hr": 0.04926704611504421, "sbp": -0.031006496376586583, "spo2": -0.2524898027576512, "temp": 0.4619121541721336, "rr": 0.11263096618339809}, "mean": {"age": 59.59975104039183, "hr": 84.87019854351111, "sbp": 119.88646758966341, "spo2": 96.10400691616275, "temp": 37.01361270678969, "rr": 15.942311657328412}, "threshold": 0.06416697879369114, "sens": 0.8559322033898306, "spec": 0.6396526772793054, "auc": 0.8181890652211239, "base_rate": 0.0784}, $=id=>document.getElementById(id), pct=x=>(x*100).toFixed(1)+"%";
+const patients=[
+ {id:"#8821-04",admit:"02/05/26",name:"Typical patient",c:"#4f7fd9",v:{age:60,hr:85,sbp:120,spo2:96,temp:37.0,rr:16}},
+ {id:"#9034-11",admit:"04/05/26",name:"Early infection",c:"#d9843a",v:{age:72,hr:112,sbp:104,spo2:94,temp:38.4,rr:22}},
+ {id:"#7710-02",admit:"05/05/26",name:"Respiratory distress",c:"#a14fd9",v:{age:68,hr:105,sbp:118,spo2:88,temp:37.2,rr:28}},
+ {id:"#6102-09",admit:"06/05/26",name:"Young & healthy",c:"#2f9e72",v:{age:28,hr:68,sbp:118,spo2:99,temp:36.8,rr:13}}];
+let sel=0;
+const cur=()=>patients[sel].v;
+const risk=v=>{let z=M.intercept;for(const f of M.features)z+=M.coef[f.key]*v[f.key];return 1/(1+Math.exp(-z))};
+const lvl=p=>p>=M.threshold*2?["High","var(--bad)"]:p>=M.threshold?["Elevated","var(--warn)"]:["Low","var(--ok)"];
+const vitalName={hr:"Heart rate",sbp:"Blood pressure (top number)",spo2:"Oxygen in blood",temp:"Body temperature",rr:"Breathing rate"};
+const dispLvl={High:"High",Elevated:"Raised",Low:"Low"};
+const unit=k=>M.features.find(f=>f.key===k).unit;
+function stat(k,x){
+ const t={hr:[[x<50||x>120,"h"],[x>100,"e"]],sbp:[[x<90||x>180,"h"],[x<100||x>150,"e"]],spo2:[[x<92,"h"],[x<95,"e"]],
+  temp:[[x>38.5||x<35.5,"h"],[x>37.8||x<36,"e"]],rr:[[x>24||x<10,"h"],[x>20||x<12,"e"]]}[k];
+ for(const [c,s] of t) if(c) return s; return "n";}
+const sLabel={n:"Normal",e:"Watch",h:"Concern"},sCls={n:"s-n",e:"s-e",h:"s-h"};
+function gauge(p){const f=Math.min(1,p/0.4),len=(Math.PI*40*f).toFixed(1),col=lvl(p)[1];
+ return `<svg viewBox="0 0 100 58" aria-hidden="true"><path d="M10 50A40 40 0 0 1 90 50" fill="none" stroke="var(--track)" stroke-width="10" stroke-linecap="round"/><path d="M10 50A40 40 0 0 1 90 50" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len} 200"/><text x="50" y="47" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--ink)">${Math.round(p*100)}%</text></svg>`}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function spark(k,x,pi){const r=rng(pi*97+k.charCodeAt(0)*13+k.length),m=M.mean[k],n=12,pts=[],sd=Math.abs(x-m)*0.12+ (k==="temp"?.08:k==="spo2"?.4:1.5);
+ for(let i=0;i<n;i++){const e=Math.pow(i/(n-1),1.6);pts.push(m+(x-m)*e+(r()-.5)*sd*(1-e*.5))}
+ pts[n-1]=x;const lo=Math.min(...pts),hi=Math.max(...pts),sp=hi-lo||1;
+ const d=pts.map((y,i)=>`${i?"L":"M"}${(i*(70/(n-1))).toFixed(1)} ${(22-((y-lo)/sp)*20).toFixed(1)}`).join("");
+ return `<svg viewBox="0 0 70 24" width="70" height="24" aria-hidden="true"><path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+function renderCards(){
+ $("pcards").innerHTML=patients.map((p,i)=>{const r=risk(p.v),[l,c]=lvl(r);
+  return `<button class="pc sl${i===sel?" sel":""}" data-i="${i}" aria-pressed="${i===sel}" aria-label="${p.name}, risk ${pct(r)}, ${l}">
+  <div class="h"><div class="ini" style="background:${p.c}">${p.name.split(" ").map(w=>w[0]).join("").slice(0,2)}</div><b>ID: ${p.id}<span>Admit ${p.admit}</span></b></div>
+  <div class="b"><div class="l">${p.name}<span>Age ${p.v.age} · Oxygen ${p.v.spo2}%</span></div><div>${gauge(r)}<span class="tag">Risk of getting worse</span></div></div></button>`}).join("");
+ document.querySelectorAll(".pc").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;syncSliders();render()});}
+function buildSliders(){
+ $("inputs").innerHTML=M.features.map(f=>`<div class="row"><label for="s_${f.key}">${f.label}<span class="vv"><span id="v_${f.key}"></span> ${f.unit}</span></label>
+ <input type="range" id="s_${f.key}" min="${f.min}" max="${f.max}" step="${f.step}"></div>`).join("");
+ M.features.forEach(f=>$("s_"+f.key).addEventListener("input",e=>{cur()[f.key]=+e.target.value;render()}));}
+function syncSliders(){M.features.forEach(f=>$("s_"+f.key).value=cur()[f.key])}
+function render(){
+ const v=cur(),p=risk(v),[l,c]=lvl(p);
+ M.features.forEach(f=>$("v_"+f.key).textContent=f.step<1?v[f.key].toFixed(1):v[f.key]);
+ $("selname").textContent=`${patients[sel].name} · ${patients[sel].id}`;$("hrlive").textContent=v.hr;
+ $("risk").textContent=pct(p);const s=$("status");s.textContent=l==="High"?"High – tell a doctor":l==="Elevated"?"Raised – keep watching":"Low – no alert";s.style.background=c;
+ $("thrnote").textContent=`The alert line is ${pct(M.threshold)}. Above it, staff are warned. A typical patient is about ${pct(M.base_rate)}.`;
+ $("vt").innerHTML=["spo2","hr","rr","temp","sbp"].map(k=>{const x=v[k],st=stat(k);
+  return `<tr><td><span class="dot" style="background:${st==="h"?"var(--bad)":st==="e"?"var(--warn)":"var(--ok)"}"></span>${vitalName[k]}</td><td class="v" style="color:${st==="n"?"inherit":st==="h"?"var(--bad)":"var(--warn)"}">${k==="temp"?x.toFixed(1):x} ${unit(k)}</td><td>${spark(k,x,sel)}</td><td><span class="chip ${sCls[st]}">${sLabel[st]}</span></td></tr>`}).join("");
+ const rows=M.features.map(f=>({f,c:M.coef[f.key]*(v[f.key]-M.mean[f.key])})),mx=Math.max(1,...rows.map(r=>Math.abs(r.c)));
+ $("contrib").innerHTML=rows.sort((a,b)=>Math.abs(b.c)-Math.abs(a.c)).map(r=>{const w=Math.abs(r.c)/mx*50,up=r.c>0;
+  return `<div class="contrib"><span>${r.f.label}</span><div class="cb"><span class="m"></span><i style="${up?"left:50%":`left:${50-w}%`};width:${w}%;background:${up?"var(--bad)":"var(--ok)"}"></i></div><span class="num">${r.c>0.1?"raises":r.c<-0.1?"lowers":"no effect"}</span></div>`}).join("");
+ $("perf").textContent=`Red bars push the risk up. Green bars pull it down. A longer bar means a bigger effect. Compared with an average patient.`;
+ const ev=[],ac=[];
+ if(l!=="Low"){ev.push([l==="High"?"h":"e",`Risk score is ${pct(p)}`,`Above the alert line (${pct(M.threshold)})`]);ac.push([l==="High"?"var(--bad)":"var(--warn)","Call the doctor on duty","The risk score is above the alert line"])}
+ const chk=(k,txt,act,sub)=>{const s=stat(k);if(s!=="n"){ev.push([s,txt,`${k==="temp"?v[k].toFixed(1):v[k]} ${unit(k)}`]);ac.push([s==="h"?"var(--bad)":"var(--warn)",act,sub])}};
+ chk("spo2","Oxygen in blood is low","Check the patient's oxygen","Make sure the oxygen is flowing and the sensor is on");
+ chk("hr","Heart rate is outside normal","Record a heart trace (ECG)","Check the heartbeat is regular");
+ chk("sbp","Blood pressure is outside normal","Check blood flow and fluids","Measure blood pressure again in 15 minutes");
+ chk("temp","Temperature is outside normal","Check for infection","Take blood tests if needed");
+ chk("rr","Breathing rate is outside normal","Check how hard they are breathing","Watch for tiredness in breathing");
+ $("acts").innerHTML=ac.length?ac.slice(0,4).map(a=>`<div class="act"><span class="bul" style="background:${a[0]}"></span><div><b>${a[1]}</b><span>${a[2]}</span></div></div>`).join(""):`<p class="small">Nothing needed right now.</p>`;
+ $("incs").innerHTML=ev.length?ev.map(e=>`<div class="inc"><div>${e[1]}<small>${e[2]}</small></div><span class="chip ${sCls[e[0]]}">${sLabel[e[0]]}</span></div>`).join(""):`<p class="small">No warnings. All measurements are in the normal range.</p>`;
+ $("plain").textContent=plainText();renderCards();}
+// ---- simulated ECG
+const cv=$("ecg"),cx=cv.getContext("2d"),g=(x,m,w,a)=>a*Math.exp(-((x-m)**2)/(2*w*w));
+const wave=ph=>g(ph,.12,.025,.12)+g(ph,.27,.008,-.12)+g(ph,.30,.011,1)+g(ph,.33,.01,-.25)+g(ph,.56,.04,.25);
+function draw(now){const W=cv.width,H=cv.height,hz=cur().hr/60,pps=110;cx.clearRect(0,0,W,H);cx.beginPath();
+ for(let x=0;x<W;x++){const t=now/1000-(W-x)/pps,ph=((t*hz)%1+1)%1,y=H*.62-wave(ph)*H*.5;x?cx.lineTo(x,y):cx.moveTo(x,y)}
+ cx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--ink").trim()||"#1d1d22";cx.lineWidth=1.6;cx.stroke();}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop(t){draw(t);if(!still)requestAnimationFrame(loop)})(0);
+function views(){
+ $("dirbody").innerHTML=patients.map((p,i)=>{const r=risk(p.v),[l]=lvl(r),k=l==="High"?"h":l==="Elevated"?"e":"n";
+  return `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.v.age}</td><td class="v">${pct(r)}</td><td><span class="chip ${sCls[k]}">${dispLvl[l]}</span></td><td><button class="btn" data-i="${i}">Open</button></td></tr>`}).join("");
+ document.querySelectorAll("#dirbody .btn").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;syncSliders();render();setView("dash")});
+ $("kpis").innerHTML=[[`${Math.round(M.sens*100)} of 100`,"patients who get worse are caught by an alert"],[`${Math.round(M.spec*100)} of 100`,"patients who stay well get no alert"],[M.auc.toFixed(2),"overall score (1.00 = perfect, 0.50 = coin flip)"],[pct(M.base_rate),"of patients get worse in this made-up group"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ $("coefs").innerHTML=M.features.map(f=>{const c=M.coef[f.key];return `<tr><td>${f.label} (${f.unit})</td><td class="v">${c>=0?"+":""}${c.toFixed(3)}</td><td class="v">×${Math.exp(c).toFixed(3)}</td><td>${M.mean[f.key].toFixed(f.step<1?1:0)}</td></tr>`}).join("")}
+function setView(v){["dash","dir","model"].forEach(n=>{$("v-"+n).hidden=n!==v});$("help").hidden=v!=="dash";
+ document.querySelectorAll("nav a[data-view]").forEach(a=>{const on=a.dataset.view===v;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+ if(v==="dir")views()}
+document.querySelectorAll("nav a[data-view]").forEach(a=>a.onclick=e=>{e.preventDefault();setView(a.dataset.view)});
+function setTheme(t){document.documentElement.dataset.theme=t;$("themelbl").textContent=t==="dark"?"Light theme":"Dark theme";try{localStorage.setItem("cw-theme",t)}catch(e){}if(still)draw(0)}
+$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+let saved=null;try{saved=localStorage.getItem("cw-theme")}catch(e){}
+setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+
+// ---- Plain-language text + voice-over (browser speechSynthesis, offline), English + Kannada
+let lang="en";try{lang=localStorage.getItem("cw-lang")||"en"}catch(e){}
+const KN={ui:{plainh:"ಸರಳ ಮಾತಿನಲ್ಲಿ",read:"🔊 ಓದಿ ಹೇಳಿ",tour:"▶ ಮಾರ್ಗದರ್ಶಿ ಪ್ರವಾಸ",stop:"■ ನಿಲ್ಲಿಸಿ",speed:"ವೇಗ",reading:"ಓದುತ್ತಿದ್ದೇನೆ…",
+  novoice:"ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. Windows 11 ನಲ್ಲಿ Microsoft Edge ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ (ಅದರಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇರುತ್ತದೆ), ಅಥವಾ ಮೇಲಿನ ಪಠ್ಯವನ್ನು ಓದಿ."},
+ en:{plainh:"In plain words",read:"🔊 Read aloud",tour:"▶ Guided tour",stop:"■ Stop",speed:"Speed",reading:"Reading…",novoice:"Voice is not supported in this browser. Use the text above."}};
+const EN_UI=KN.en;
+const names={"Typical patient":"ಸಾಮಾನ್ಯ ರೋಗಿ","Early infection":"ಆರಂಭಿಕ ಸೋಂಕು","Respiratory distress":"ಉಸಿರಾಟದ ತೊಂದರೆ","Young & healthy":"ಯುವ ಮತ್ತು ಆರೋಗ್ಯವಂತ"};
+const plainWords={
+ en:{spo2:v=>`the oxygen level is ${v} percent, which is lower than usual`,hr:v=>`the heart is beating fast, ${v} beats a minute`,rr:v=>`breathing is quick, ${v} breaths a minute`,temp:v=>`the temperature is ${v.toFixed(1)} degrees, a fever`,sbp:v=>`blood pressure is low at ${v}`,age:v=>`older age, ${v} years, adds a little risk`},
+ kn:{spo2:v=>`ಆಮ್ಲಜನಕದ ಮಟ್ಟ ${v} ಶೇಕಡಾ ಇದೆ, ಇದು ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಕಡಿಮೆ`,hr:v=>`ಹೃದಯ ವೇಗವಾಗಿ ಬಡಿಯುತ್ತಿದೆ, ನಿಮಿಷಕ್ಕೆ ${v} ಬಾರಿ`,rr:v=>`ಉಸಿರಾಟ ವೇಗವಾಗಿದೆ, ನಿಮಿಷಕ್ಕೆ ${v} ಬಾರಿ`,temp:v=>`ತಾಪಮಾನ ${v.toFixed(1)} ಡಿಗ್ರಿ, ಜ್ವರ ಇದೆ`,sbp:v=>`ರಕ್ತದೊತ್ತಡ ಕಡಿಮೆ ಇದೆ, ${v}`,age:v=>`ವಯಸ್ಸು ${v} ವರ್ಷ, ಇದು ಸ್ವಲ್ಪ ಅಪಾಯ ಹೆಚ್ಚಿಸುತ್ತದೆ`}};
+function plainText(){
+ const v=cur(),p=risk(v),[l]=lvl(p),pt=patients[sel],k=lang==="kn";
+ const up=M.features.map(f=>({k:f.key,c:M.coef[f.key]*(v[f.key]-M.mean[f.key])})).filter(r=>r.c>0.2).sort((a,b)=>b.c-a.c).slice(0,3);
+ const pc=Math.round(p*100),bc=Math.round(M.base_rate*100),why=up.map(r=>plainWords[lang][r.k](v[r.k])).join("; ");
+ if(k) return `ಇದು ${names[pt.name]||pt.name} ಉದಾಹರಣೆ, ವಯಸ್ಸು ${v.age}. ಶೀಘ್ರದಲ್ಲೇ ಸ್ಥಿತಿ ಹದಗೆಡುವ ಸಾಧ್ಯತೆ ${pc} ಶೇಕಡಾ ಎಂದು ಮಾದರಿ ಅಂದಾಜಿಸುತ್ತದೆ. ಸಾಮಾನ್ಯ ರೋಗಿಯಲ್ಲಿ ಇದು ಸುಮಾರು ${bc} ಶೇಕಡಾ. `+
+  (l==="High"?"ಇದು ಹೆಚ್ಚಿನ ಅಪಾಯ. ":l==="Elevated"?"ಇದು ಎಚ್ಚರಿಕೆ ಮಟ್ಟಕ್ಕಿಂತ ಹೆಚ್ಚು. ":"ಇದು ಎಚ್ಚರಿಕೆ ಮಟ್ಟಕ್ಕಿಂತ ಕಡಿಮೆ, ಆದ್ದರಿಂದ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ. ")+
+  (up.length?"ಮುಖ್ಯ ಕಾರಣಗಳು: "+why+". ":"ಎಲ್ಲಾ ಜೀವಾಧಾರ ಅಳತೆಗಳು ಸಾಮಾನ್ಯಕ್ಕೆ ಹತ್ತಿರವಾಗಿವೆ. ")+
+  (l==="High"?"ನಿಜವಾದ ವಾರ್ಡ್‌ನಲ್ಲಿ, ಇದು ದಾದಿಯೊಬ್ಬರು ತಕ್ಷಣ ವೈದ್ಯರನ್ನು ಕರೆಯುವಂತೆ ಮಾಡುತ್ತದೆ. ":l==="Elevated"?"ನಿಜವಾದ ವಾರ್ಡ್‌ನಲ್ಲಿ, ಇದು ಹತ್ತಿರದ ಪರಿಶೀಲನೆಗೆ ಕಾರಣವಾಗುತ್ತದೆ. ":"")+
+  "ನೆನಪಿಡಿ, ಇದು ಕಾಲ್ಪನಿಕ ರೋಗಿಗಳ ಪ್ರದರ್ಶನ ಮಾತ್ರ.";
+ return `This is the ${pt.name} example, age ${v.age}. The model estimates a ${pc} percent chance of getting worse soon. A typical patient is about ${bc} percent. `+
+  (l==="High"?"That is a high risk. ":l==="Elevated"?"That is above the alert line. ":"That is below the alert line, so no alert. ")+
+  (up.length?"The main reasons: "+why+". ":"All the vital signs are close to normal. ")+
+  (l==="High"?"On a real ward, this would prompt a nurse to call the doctor straight away. ":l==="Elevated"?"On a real ward, this would prompt a closer check. ":"")+
+  "Remember, this is a demonstration with made-up patients.";}
+const tts="speechSynthesis" in window;let voices={en:null,kn:null},token=0;
+function pickVoice(){if(!tts)return;const vs=speechSynthesis.getVoices();
+ voices.en=vs.find(x=>/en-IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null;
+ voices.kn=vs.find(x=>/^kn/i.test(x.lang))||null;showVoiceNote()}
+function showVoiceNote(){const n=$("novoice");n.textContent=(lang==="kn"?KN.ui:EN_UI).novoice;n.hidden=tts&&!(lang==="kn"&&!voices.kn)&&tts}
+if(tts){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}
+function speak(text,done){if(!tts){done&&done();return}const v=voices[lang];
+ if(lang==="kn"&&!v){$("novoice").hidden=false;done&&done();return}            // never read Kannada with an English voice
+ const u=new SpeechSynthesisUtterance(text);u.rate=+$("spd").value;if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==="kn"?"kn-IN":"en-IN";
+ u.onend=u.onerror=()=>done&&done();speechSynthesis.speak(u)}
+function stopAll(){token++;if(tts)speechSynthesis.cancel();document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));$("cap").textContent=""}
+const spotEl=q=>{const e=document.querySelector(q);return e&&(e.classList.contains("card")||q==="header.top"||q==="#pcards"?e:e.closest(".card")||e)};
+const tour=[
+ ["header.top","Welcome to CareWatch, an early warning dashboard. It estimates how likely a hospital patient is to get worse soon, using six simple measurements called vital signs.","ಕೇರ್‌ವಾಚ್‌ಗೆ ಸ್ವಾಗತ. ಇದು ಆರಂಭಿಕ ಎಚ್ಚರಿಕೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್. ಆರು ಸರಳ ಅಳತೆಗಳನ್ನು, ಅಂದರೆ ಜೀವಾಧಾರ ಸೂಚಕಗಳನ್ನು ಬಳಸಿ, ಆಸ್ಪತ್ರೆಯ ರೋಗಿಯ ಸ್ಥಿತಿ ಶೀಘ್ರದಲ್ಲೇ ಹದಗೆಡುವ ಸಾಧ್ಯತೆಯನ್ನು ಇದು ಅಂದಾಜಿಸುತ್ತದೆ."],
+ ["#pcards","On the left are four example patients. The half circle on each card shows that patient's risk. Green means low, orange means raised, and red means high. Click a card to look at that patient.","ಎಡಭಾಗದಲ್ಲಿ ನಾಲ್ಕು ಉದಾಹರಣೆ ರೋಗಿಗಳಿದ್ದಾರೆ. ಪ್ರತಿ ಕಾರ್ಡ್‌ನ ಅರ್ಧ ವೃತ್ತವು ಆ ರೋಗಿಯ ಅಪಾಯವನ್ನು ತೋರಿಸುತ್ತದೆ. ಹಸಿರು ಎಂದರೆ ಕಡಿಮೆ, ಕಿತ್ತಳೆ ಎಂದರೆ ಹೆಚ್ಚಿದೆ, ಕೆಂಪು ಎಂದರೆ ಹೆಚ್ಚಿನ ಅಪಾಯ. ರೋಗಿಯನ್ನು ನೋಡಲು ಕಾರ್ಡ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ."],
+ ["#ecg","This line imitates a heart monitor. It beats faster when the patient's heart rate is higher.","ಈ ರೇಖೆ ಹೃದಯ ಮಾನಿಟರ್‌ನಂತೆ ತೋರಿಸುತ್ತದೆ. ರೋಗಿಯ ಹೃದಯ ಬಡಿತ ಹೆಚ್ಚಿದ್ದರೆ ಇದು ವೇಗವಾಗುತ್ತದೆ."],
+ ["#riskcard","This is the main answer for the selected patient: the chance of getting worse, as a percentage, and whether it is above the alert line.","ಆಯ್ಕೆ ಮಾಡಿದ ರೋಗಿಯ ಮುಖ್ಯ ಉತ್ತರ ಇದು: ಸ್ಥಿತಿ ಹದಗೆಡುವ ಸಾಧ್ಯತೆ ಶೇಕಡಾವಾರು, ಮತ್ತು ಅದು ಎಚ್ಚರಿಕೆ ರೇಖೆಗಿಂತ ಮೇಲಿದೆಯೇ ಎಂಬುದು."],
+ ["#vt","These are the vital signs, each marked normal, watch, or concern. The small lines show a made-up recent trend.","ಇವು ಜೀವಾಧಾರ ಸೂಚಕಗಳು. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಸಾಮಾನ್ಯ, ಗಮನಿಸಿ ಅಥವಾ ಆತಂಕಕಾರಿ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಸಣ್ಣ ಗೆರೆಗಳು ಕಾಲ್ಪನಿಕ ಇತ್ತೀಚಿನ ಪ್ರವೃತ್ತಿಯನ್ನು ತೋರಿಸುತ್ತವೆ."],
+ ["#contrib","These bars show why the risk is what it is. Red bars push the risk up, green bars push it down.","ಅಪಾಯ ಏಕೆ ಹೀಗಿದೆ ಎಂಬುದನ್ನು ಈ ಪಟ್ಟಿಗಳು ತೋರಿಸುತ್ತವೆ. ಕೆಂಪು ಪಟ್ಟಿ ಅಪಾಯವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ, ಹಸಿರು ಪಟ್ಟಿ ಕಡಿಮೆ ಮಾಡುತ್ತದೆ."],
+ ["#inputs","You can move these sliders to try your own numbers, and watch the risk change instantly.","ನಿಮ್ಮದೇ ಸಂಖ್ಯೆಗಳನ್ನು ಪ್ರಯತ್ನಿಸಲು ಈ ಸ್ಲೈಡರ್‌ಗಳನ್ನು ಸರಿಸಿ. ಅಪಾಯ ತಕ್ಷಣ ಬದಲಾಗುವುದನ್ನು ನೋಡಿ."],
+ [null,"That is the tour. Remember, this is a teaching demo using made-up patients. It must never be used for real medical decisions.","ಪ್ರವಾಸ ಮುಗಿಯಿತು. ನೆನಪಿಡಿ, ಇದು ಕಾಲ್ಪನಿಕ ರೋಗಿಗಳನ್ನು ಬಳಸುವ ಬೋಧನಾ ಪ್ರದರ್ಶನ ಮಾತ್ರ. ನಿಜವಾದ ವೈದ್ಯಕೀಯ ನಿರ್ಧಾರಗಳಿಗೆ ಇದನ್ನು ಎಂದಿಗೂ ಬಳಸಬಾರದು."]];
+function runTour(i,t){if(t!==token)return;document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));
+ if(i>=tour.length){$("cap").textContent="";return}
+ const [q,en,kn]=tour[i],txt=lang==="kn"?kn:en,e=q&&spotEl(q);if(e){e.classList.add("spot");e.scrollIntoView({behavior:"smooth",block:"center"})}
+ $("cap").textContent=txt;
+ if(lang==="kn"&&!voices.kn){showVoiceNote();setTimeout(()=>runTour(i+1,t),Math.max(3500,txt.length*55));return}   // no voice: advance as a captioned slideshow
+ speak(txt,()=>runTour(i+1,t))}
+function applyLang(){const u=lang==="kn"?KN.ui:EN_UI;$("plainh").textContent=u.plainh;$("btnRead").textContent=u.read;$("btnTour").textContent=u.tour;$("btnStop").textContent=u.stop;$("spdl").firstChild.nodeValue=u.speed+" ";
+ $("lang").value=lang;document.documentElement.lang=lang;$("plain").textContent=plainText();showVoiceNote()}
+$("lang").onchange=e=>{stopAll();lang=e.target.value;try{localStorage.setItem("cw-lang",lang)}catch(x){}applyLang()};
+$("btnRead").onclick=()=>{stopAll();const txt=plainText();$("cap").textContent=(lang==="kn"?KN.ui:EN_UI).reading;const t=token;
+ if(lang==="kn"&&!voices.kn){showVoiceNote();$("cap").textContent="";return}
+ speak(txt,()=>{if(t===token)$("cap").textContent=""})};
+$("btnTour").onclick=()=>{stopAll();setView("dash");runTour(0,token)};
+$("btnStop").onclick=stopAll;
+views();buildSliders();syncSliders();render();applyLang();
+{const h=location.hash.slice(1);if(["dir","model"].includes(h))setView(h)}
+</script></body></html>
